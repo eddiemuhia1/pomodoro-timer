@@ -4,6 +4,7 @@ import './App.css'
 function App() {
   const [isRunning, setIsRunning] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(25 * 60)
+  const [mission, setMission] = useState('')
 
   
   useEffect(() => {
@@ -26,7 +27,10 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col gap-6 items-center justify-center text-white bg-slate-900">
-     <h1 className="font-semibold text-2xl">Focus session</h1>
+     
+     {isRunning ? ( <h1 className="font-semibold text-2xl"> {mission || " Focus session" }</h1> ) : 
+     (< input type="text" value={mission} onChange={(e) => setMission(e.target.value)}  placeholder="Name your Mission"  className="w-72 border-b-2 border-slate-600 bg-transparent py-2 text-center text-2xl outline-none focus:border-rose-400"/>)
+ }
      <p className="text-8xl font-bold tracking-tight">{minutes}:{seconds}</p>
 
      <div className="flex gap-4">
