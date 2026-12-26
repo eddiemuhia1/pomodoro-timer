@@ -40,6 +40,9 @@ function App() {
   const seconds = String(secondsLeft % 60).padStart(2, '0')
   const stage = mode === 'break' ? 5 : Math.floor((SESSION - secondsLeft) / (SESSION / 5))
 
+  const total = mode === 'break' ? BREAK : SESSION
+  const progress = ((total - secondsLeft) / total) * 100
+
   function resetTimer() {
     setIsRunning(false)
     setSecondsLeft(SESSION)
@@ -69,6 +72,12 @@ function App() {
 
       <Bonsai stage={stage} />
       <p className="text-8xl font-bold tracking-tight">{minutes}:{seconds}</p>
+
+        <div className="h-2 w-72 overflow-hidden rounded-full bg-slate-700">
+        <div
+          className="h-full bg-rose-400 transition-all duration-1000 ease-linear"
+          style={{ width: `${progress}%` }}/>
+      </div>
 
       <div className="flex gap-4">
         <button onClick={() => setIsRunning(!isRunning)} className="rounded-full bg-rose-500 px-8 py-3 text-lg font-medium hover:bg-rose-400 active:scale-95">
