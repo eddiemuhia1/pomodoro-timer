@@ -2,7 +2,7 @@ function Bonsai({ stage }) {
   return (
     <svg viewBox="0 0 200 200" className="h-56 w-56">
       {/* pot and trunk */}
-      <path d="M55 155 H145 L132 185 H68 Z" className="fill-orange-700" />
+      <path d="M55 155 H145 L132 185 H68 Z" className="fill-amber-700" />
       <path d="M100 155 C85 130 115 115 100 85" className="fill-none stroke-amber-700" strokeWidth="12" strokeLinecap="round" />
 
       {/* 5 min: branches */}
