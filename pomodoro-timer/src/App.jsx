@@ -3,7 +3,7 @@ import Bonsai from './Bonsai'
 import playAlarm from './playAlarm'
 import './App.css'
 
-const SESSION = 10
+const SESSION = 25*60
 
 function App() {
   const [isRunning, setIsRunning] = useState(false)
