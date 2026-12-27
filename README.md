@@ -47,6 +47,4 @@ Then open the link shown in your terminal.
 - Showing different screens with conditional rendering
 - Saving data with `localStorage`
 
-## Coming next
 
-- A wilting tree when you reset a session early
