@@ -10,8 +10,15 @@ function App() {
   const [secondsLeft, setSecondsLeft] = useState(SESSION)
   const [mission, setMission] = useState('')
   const [mode, setMode] = useState('focus')
-  const [garden, setGarden] = useState([])
   const [isDark, setIsDark] = useState(true)
+  const [garden, setGarden] = useState(() => {
+    const saved = localStorage.getItem('garden')
+    return saved ? JSON.parse(saved) : []
+  })
+
+  useEffect(() => {
+    localStorage.setItem('garden', JSON.stringify(garden))
+  }, [garden])
 
   useEffect(() => {
     if (!isRunning) return
