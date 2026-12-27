@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import Bonsai from './Bonsai'
 import playAlarm from './playAlarm'
 
-const SESSION = 25 *60
+const SESSION = 25 * 60
 const BREAK = 5 * 60
 
 function App() {
@@ -11,12 +11,14 @@ function App() {
   const [mission, setMission] = useState('')
   const [mode, setMode] = useState('focus')
   const [garden, setGarden] = useState([])
+  const [isDark, setIsDark] = useState(true)
 
   useEffect(() => {
     if (!isRunning) return
 
+    const endTime = Date.now() + secondsLeft * 1000
     const intervalId = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0))
+      setSecondsLeft(Math.max(0, Math.round((endTime - Date.now()) / 1000)))
     }, 1000)
 
     return () => clearInterval(intervalId)
@@ -28,19 +30,16 @@ function App() {
     playAlarm()
     setIsRunning(false)
 
+  
     if (mode === 'focus') {
+      setGarden((prev) => [...prev, { id: Date.now(), mission: mission || 'Focus session' }])
       setMode('break')
       setSecondsLeft(BREAK)
     } else {
       setMode('focus')
       setSecondsLeft(SESSION)
     }
-    if (mode === 'focus') {
-      setGarden((prev) => [...prev, { id: Date.now(), mission: mission || 'Focus session' }])
-      setMode('break')
-    }
   }, [secondsLeft, mode, mission])
-
 
   const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, '0')
   const seconds = String(secondsLeft % 60).padStart(2, '0')
@@ -49,17 +48,28 @@ function App() {
   const total = mode === 'break' ? BREAK : SESSION
   const progress = ((total - secondsLeft) / total) * 100
 
+  // time in the browser tab
+  useEffect(() => {
+    document.title = `${minutes}:${seconds} - ${mode === 'break' ? 'Break' : 'Focus'}`
+  }, [minutes, seconds, mode])
+
   function resetTimer() {
     setIsRunning(false)
     setSecondsLeft(SESSION)
     setMode('focus')
   }
 
-  return (
-    //the background turns green during a break
-    <div className={`min-h-screen flex flex-col gap-6 items-center justify-center text-white ${mode === 'break' ? 'bg-emerald-900' : 'bg-slate-900'}`}>
+  // dark and light mode
+  const darkBg = mode === 'break' ? 'bg-emerald-900' : 'bg-slate-900'
+  const lightBg = mode === 'break' ? 'bg-emerald-100' : 'bg-slate-100'
+  const theme = isDark ? `${darkBg} text-white` : `${lightBg} text-slate-900`
 
-      
+  return (
+    <div className={`min-h-screen flex flex-col gap-6 items-center justify-center ${theme}`}>
+      <button onClick={() => setIsDark(!isDark)} className="rounded-full border border-slate-500 px-4 py-1 text-sm hover:opacity-70">
+        {isDark ? 'Light mode' : 'Dark mode'}
+      </button>
+
       {mode === 'break' ? (
         <h1 className="text-2xl font-semibold">Break time</h1>
       ) : isRunning ? (
@@ -79,12 +89,14 @@ function App() {
       <Bonsai stage={stage} />
       <p className="text-8xl font-bold tracking-tight">{minutes}:{seconds}</p>
 
-        <div className="h-2 w-72 overflow-hidden rounded-full bg-slate-700">
+      <div className="h-2 w-72 overflow-hidden rounded-full bg-slate-700">
         <div
           className="h-full bg-rose-400 transition-all duration-1000 ease-linear"
-          style={{ width: `${progress}%` }}/>
+          style={{ width: `${progress}%` }}
+        />
       </div>
-          <div className="flex gap-4">
+
+      <div className="flex gap-4">
         <button onClick={() => setIsRunning(!isRunning)} className="rounded-full bg-rose-500 px-8 py-3 text-lg font-medium text-white hover:bg-rose-400 active:scale-95">
           {isRunning ? 'Pause' : 'Start'}
         </button>
@@ -93,6 +105,7 @@ function App() {
         </button>
       </div>
 
+     
       {garden.length > 0 && (
         <div className="flex flex-col items-center gap-2">
           <h2 className="text-lg font-semibold">My garden ({garden.length})</h2>
@@ -110,4 +123,4 @@ function App() {
   )
 }
 
-export default App  
+export default App
