@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import Bonsai from './Bonsai'
 import playAlarm from './playAlarm'
 
-const SESSION = 25 * 60
+const SESSION = 25 *60
 const BREAK = 5 * 60
 
 function App() {
@@ -10,6 +10,7 @@ function App() {
   const [secondsLeft, setSecondsLeft] = useState(SESSION)
   const [mission, setMission] = useState('')
   const [mode, setMode] = useState('focus')
+  const [garden, setGarden] = useState([])
 
   useEffect(() => {
     if (!isRunning) return
@@ -34,7 +35,12 @@ function App() {
       setMode('focus')
       setSecondsLeft(SESSION)
     }
-  }, [secondsLeft, mode])
+    if (mode === 'focus') {
+      setGarden((prev) => [...prev, { id: Date.now(), mission: mission || 'Focus session' }])
+      setMode('break')
+    }
+  }, [secondsLeft, mode, mission])
+
 
   const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, '0')
   const seconds = String(secondsLeft % 60).padStart(2, '0')
@@ -78,17 +84,30 @@ function App() {
           className="h-full bg-rose-400 transition-all duration-1000 ease-linear"
           style={{ width: `${progress}%` }}/>
       </div>
-
-      <div className="flex gap-4">
-        <button onClick={() => setIsRunning(!isRunning)} className="rounded-full bg-rose-500 px-8 py-3 text-lg font-medium hover:bg-rose-400 active:scale-95">
+          <div className="flex gap-4">
+        <button onClick={() => setIsRunning(!isRunning)} className="rounded-full bg-rose-500 px-8 py-3 text-lg font-medium text-white hover:bg-rose-400 active:scale-95">
           {isRunning ? 'Pause' : 'Start'}
         </button>
-        <button onClick={resetTimer} className="rounded-full bg-rose-500 px-8 py-3 text-lg font-medium hover:bg-rose-400 active:scale-95">
+        <button onClick={resetTimer} className="rounded-full bg-rose-500 px-8 py-3 text-lg font-medium text-white hover:bg-rose-400 active:scale-95">
           Reset
         </button>
       </div>
+
+      {garden.length > 0 && (
+        <div className="flex flex-col items-center gap-2">
+          <h2 className="text-lg font-semibold">My garden ({garden.length})</h2>
+          <div className="flex flex-wrap justify-center gap-4 px-4">
+            {garden.map((tree) => (
+              <div key={tree.id} className="flex flex-col items-center">
+                <Bonsai stage={5} className="h-20 w-20" />
+                <p className="max-w-24 truncate text-sm">{tree.mission}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
 
-export default App
+export default App  
